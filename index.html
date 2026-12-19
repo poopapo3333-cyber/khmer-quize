@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>캄보디아어 단어 퀴즈 (0~50번)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* 부드러운 화면 전환 애니메이션 */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+    /* 숫자 인풋 기본 스피너 제거(선택적) */
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/40 to-sky-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-700">
+  <!-- 전체 컨테이너 -->
+  <div class="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-4 py-6 sm:px-6 sm:py-10">
+    <!-- 상단 헤더 -->
+    <header class="mb-6 text-center">
+      <div class="inline-flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-1 text-xs font-semibold text-indigo-600 shadow-sm ring-1 ring-indigo-100 backdrop-blur">
+        <span>🇰🇭</span>
+        <span>크메르어 필수 단어장</span>
+      </div>
+      <h1 class="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        캄보디아어 단어 퀴즈 (0~50번)
+      </h1>
+      <p class="mt-1.5 text-sm text-slate-500">
+        원하는 범위와 문제 수를 골라 5지선다로 가볍게 외워보세요.
+      </p>
+    </header>
+
+    <!-- 메인 카드 영역 -->
+    <main class="flex-1">
+      <!-- ==================== 1. 설정 화면 ==================== -->
+      <section
+        id="setup-screen"
+        class="animate-fade-in rounded-3xl bg-white p-6 shadow-xl shadow-slate-200/60 ring-1 ring-slate-100 sm:p-8"
+      >
+        <h2 class="text-lg font-bold text-slate-800">퀴즈 설정</h2>
+        <p class="mt-1 text-xs text-slate-500">
+          범위를 지정하면 해당 구간에서 랜덤으로 문제가 출제됩니다.
+        </p>
+
+        <!-- 안내 메시지 배너 (자동 조정 등) -->
+        <div
+          id="setup-notice"
+          class="mt-4 hidden rounded-xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800 ring-1 ring-amber-200"
+        ></div>
+
+        <!-- 범위 선택 -->
+        <div class="mt-6">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-semibold text-slate-700">범위 선택 (0 ~ 50)</label>
+            <span id="range-count-badge" class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-600">
+              총 51개 단어
+            </span>
+          </div>
+
+          <div class="mt-2.5 grid grid-cols-11 items-center gap-2">
+            <div class="col-span-5">
+              <label for="start-num" class="mb-1 block text-xs text-slate-500">시작 번호</label>
+              <input
+                type="number"
+                id="start-num"
+                min="0"
+                max="50"
+                value="0"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-center text-base font-semibold text-slate-800 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100"
+              />
+            </div>
+            <div class="col-span-1 pt-5 text-center font-bold text-slate-400">~</div>
+            <div class="col-span-5">
+              <label for="end-num" class="mb-1 block text-xs text-slate-500">끝 번호</label>
+              <input
+                type="number"
+                id="end-num"
+                min="0"
+                max="50"
+                value="50"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-center text-base font-semibold text-slate-800 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100"
+              />
+            </div>
+          </div>
+
+          <!-- 빠른 범위 프리셋 -->
+          <div class="mt-2.5 flex flex-wrap gap-1.5">
+            <button type="button" data-range="0-21" class="range-preset rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-600">
+              숫자 (0~21)
+            </button>
+            <button type="button" data-range="22-35" class="range-preset rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-600">
+              호칭·가족 (22~35)
+            </button>
+            <button type="button" data-range="36-50" class="range-preset rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-600">
+              인사·기본 (36~50)
+            </button>
+            <button type="button" data-range="0-50" class="range-preset rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-600">
+              전체 (0~50)
+            </button>
+          </div>
+        </div>
+
+        <!-- 문제 수 선택 -->
+        <div class="mt-6">
+          <label for="question-count" class="block text-sm font-semibold text-slate-700">
+            문제 수 선택
+          </label>
+          <div class="mt-2.5 flex flex-wrap items-center gap-2">
+            <button type="button" data-count="5" class="count-btn rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50">
+              5개
+            </button>
+            <button type="button" data-count="10" class="count-btn rounded-xl border border-indigo-500 bg-indigo-50 px-3.5 py-2 text-sm font-semibold text-indigo-700 transition">
+              10개
+            </button>
+            <button type="button" data-count="15" class="count-btn rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50">
+              15개
+            </button>
+            <button type="button" data-count="20" class="count-btn rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50">
+              20개
+            </button>
+            <button type="button" data-count="all" class="count-btn rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50">
+              전체
+            </button>
+            <div class="flex items-center gap-1.5 sm:ml-auto">
+              <span class="text-xs text-slate-500">직접 입력</span>
+              <input
+                type="number"
+                id="question-count"
+                min="1"
+                max="51"
+                value="10"
+                class="w-20 rounded-xl border border-slate-200 bg-slate-50/70 px-2.5 py-2 text-center text-sm font-semibold text-slate-800 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- 출제 방향 선택 -->
+        <div class="mt-6">
+          <span class="block text-sm font-semibold text-slate-700">출제 방향</span>
+          <div class="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <label class="mode-label relative flex cursor-pointer items-center justify-center rounded-xl border-2 border-indigo-500 bg-indigo-50 px-3 py-3 text-center text-sm font-semibold text-indigo-700 transition">
+              <input type="radio" name="quiz-mode" value="ko-to-km" checked class="sr-only" />
+              <span>한국어 → 발음</span>
+            </label>
+            <label class="mode-label relative flex cursor-pointer items-center justify-center rounded-xl border-2 border-slate-200 bg-white px-3 py-3 text-center text-sm font-semibold text-slate-700 transition hover:border-indigo-200">
+              <input type="radio" name="quiz-mode" value="km-to-ko" class="sr-only" />
+              <span>발음 → 한국어</span>
+            </label>
+            <label class="mode-label relative flex cursor-pointer items-center justify-center rounded-xl border-2 border-slate-200 bg-white px-3 py-3 text-center text-sm font-semibold text-slate-700 transition hover:border-indigo-200">
+              <input type="radio" name="quiz-mode" value="mixed" class="sr-only" />
+              <span>랜덤 혼합</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 시작 버튼 -->
+        <button
+          type="button"
+          id="start-btn"
+          class="mt-8 w-full rounded-2xl bg-indigo-600 px-6 py-4 text-base font-bold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700 active:scale-[0.99]"
+        >
+          퀴즈 시작
+        </button>
+      </section>
+
+      <!-- ==================== 2. 퀴즈 진행 화면 ==================== -->
+      <section
+        id="quiz-screen"
+        class="hidden rounded-3xl bg-white p-5 shadow-xl shadow-slate-200/60 ring-1 ring-slate-100 sm:p-8"
+      >
+        <!-- 상단 상태 바 -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span id="progress-text" class="text-sm font-bold text-slate-800">1 / 10</span>
+            <span
+              id="score-badge"
+              class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/70"
+            >
+              점수: 0
+            </span>
+          </div>
+          <button
+            type="button"
+            id="back-to-setup-btn"
+            class="rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-500 ring-1 ring-slate-200 transition hover:bg-slate-50 hover:text-slate-800"
+          >
+            처음으로(설정)
+          </button>
+        </div>
+
+        <!-- 프로그레스 바 -->
+        <div class="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+          <div
+            id="progress-bar"
+            class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-sky-500 transition-all duration-300"
+            style="width: 10%"
+          ></div>
+        </div>
+
+        <!-- 제시어 영역 -->
+        <div class="mt-6 rounded-2xl bg-slate-50/80 px-5 py-7 text-center ring-1 ring-slate-100 sm:py-9">
+          <div class="inline-flex items-center gap-2">
+            <span
+              id="question-number-badge"
+              class="rounded-full bg-indigo-100 px-3 py-0.5 text-xs font-bold text-indigo-700"
+            >
+              #0
+            </span>
+            <span id="question-direction-label" class="text-xs font-medium text-slate-500">
+              한국어 → 크메르어 발음
+            </span>
+          </div>
+          <div
+            id="question-prompt"
+            class="mt-3 break-keep text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl"
+          >
+            감사합니다
+          </div>
+        </div>
+
+        <!-- 보기 5개 리스트 -->
+        <div id="options-container" class="mt-5 flex flex-col gap-2.5"></div>
+
+        <!-- 정답/오답 피드백 박스 -->
+        <div
+          id="feedback-box"
+          class="mt-4 hidden rounded-2xl px-4 py-3.5 text-center text-sm font-semibold sm:text-base"
+        ></div>
+
+        <!-- 다음 문제 / 결과 보기 버튼 -->
+        <button
+          type="button"
+          id="next-btn"
+          disabled
+          class="mt-5 w-full rounded-2xl bg-slate-200 px-6 py-3.5 text-base font-bold text-slate-400 transition disabled:cursor-not-allowed"
+        >
+          다음 문제
+        </button>
+      </section>
+
+      <!-- ==================== 3. 결과 화면 ==================== -->
+      <section
+        id="result-screen"
+        class="hidden rounded-3xl bg-white p-6 shadow-xl shadow-slate-200/60 ring-1 ring-slate-100 sm:p-8"
+      >
+        <div class="text-center">
+          <div id="result-emoji" class="text-5xl">🎉</div>
+          <h2 class="mt-3 text-2xl font-bold text-slate-900">퀴즈 완료!</h2>
+          <p id="result-message" class="mt-1 text-sm text-slate-500">
+            수고하셨습니다! 결과를 확인해보세요.
+          </p>
+
+          <!-- 점수 & 정답률 카드 -->
+          <div class="mt-6 grid grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-indigo-50/70 p-4 ring-1 ring-indigo-100">
+              <div class="text-xs font-semibold text-indigo-600">최종 점수</div>
+              <div id="final-score" class="mt-1 text-2xl font-bold text-indigo-900 sm:text-3xl">
+                0 / 10
+              </div>
+            </div>
+            <div class="rounded-2xl bg-emerald-50/70 p-4 ring-1 ring-emerald-100">
+              <div class="text-xs font-semibold text-emerald-600">정답률</div>
+              <div id="final-accuracy" class="mt-1 text-2xl font-bold text-emerald-900 sm:text-3xl">
+                0%
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 오답 노트 영역 -->
+        <div class="mt-7">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-slate-800">오답 노트</h3>
+            <span id="wrong-count-badge" class="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-600">
+              0개
+            </span>
+          </div>
+
+          <div
+            id="wrong-list-empty"
+            class="mt-3 hidden rounded-2xl bg-emerald-50 px-4 py-6 text-center text-sm font-semibold text-emerald-700 ring-1 ring-emerald-100"
+          >
+            모든 문제를 다 맞추셨어요! 완벽합니다 👏
+          </div>
+
+          <div id="wrong-list" class="mt-3 flex flex-col gap-2"></div>
+        </div>
+
+        <!-- 하단 액션 버튼 -->
+        <div class="mt-7 flex flex-col gap-2.5 sm:flex-row">
+          <button
+            type="button"
+            id="retry-wrong-btn"
+            class="hidden flex-1 rounded-2xl bg-rose-500 px-5 py-3.5 text-sm font-bold text-white shadow-md shadow-rose-200 transition hover:bg-rose-600 active:scale-[0.99] sm:text-base"
+          >
+            틀린 문제만 다시 풀기
+          </button>
+          <button
+            type="button"
+            id="new-quiz-btn"
+            class="flex-1 rounded-2xl bg-indigo-600 px-5 py-3.5 text-sm font-bold text-white shadow-md shadow-indigo-200 transition hover:bg-indigo-700 active:scale-[0.99] sm:text-base"
+          >
+            새 퀴즈 설정하기
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="mt-6 text-center text-xs text-slate-400">
+      0번~50번 필수 단어 51개 수록 · 오답 복습 지원
+    </footer>
+  </div>
+
+  <script>
+    // ==================== 단어 데이터 (0번 ~ 50번, 총 51개) ====================
+    const WORD_LIST = [
+      { id: 0, ko: "0", km: "쏘은" },
+      { id: 1, ko: "1", km: "무이" },
+      { id: 2, ko: "2", km: "삐" },
+      { id: 3, ko: "3", km: "바이" },
+      { id: 4, ko: "4", km: "부온" },
+      { id: 5, ko: "5", km: "쁘람" },
+      { id: 6, ko: "6", km: "쁘람 무어이" },
+      { id: 7, ko: "7", km: "쁘람삐" },
+      { id: 8, ko: "8", km: "쁘람바이" },
+      { id: 9, ko: "9", km: "쁘람 부온" },
+      { id: 10, ko: "10", km: "덥" },
+      { id: 11, ko: "11", km: "덥 무어이" },
+      { id: 12, ko: "12", km: "덥삐" },
+      { id: 13, ko: "20", km: "머파이" },
+      { id: 14, ko: "30", km: "쌈썹" },
+      { id: 15, ko: "40", km: "쌔썹" },
+      { id: 16, ko: "50", km: "하썹" },
+      { id: 17, ko: "60", km: "혹썹" },
+      { id: 18, ko: "70", km: "쩨트썹" },
+      { id: 19, ko: "80", km: "빠에트썹" },
+      { id: 20, ko: "90", km: "까우썹" },
+      { id: 21, ko: "100", km: "무어이 로이" },
+      { id: 22, ko: "나/저", km: "크놈" },
+      { id: 23, ko: "이름", km: "츠무어ㅎ" },
+      { id: 24, ko: "이름이 뭐예요?", km: "네악 츠무어ㅎ 아이?" },
+      { id: 25, ko: "제 이름은 ○○예요", km: "크놈 츠무어ㅎ ㅇㅇ" },
+      { id: 26, ko: "너/당신", km: "네악" },
+      { id: 27, ko: "당신은요?", km: "네악 위ㅎ?" },
+      { id: 28, ko: "우리", km: "여응" },
+      { id: 29, ko: "아이/아이들", km: "꼰" },
+      { id: 30, ko: "엄마", km: "막" },
+      { id: 31, ko: "아빠", km: "빠" },
+      { id: 32, ko: "형/오빠/언니/누나", km: "봉" },
+      { id: 33, ko: "동생", km: "뿌온" },
+      { id: 34, ko: "친구", km: "미뜨" },
+      { id: 35, ko: "선생님", km: "끄루" },
+      { id: 36, ko: "안녕/안녕하세요!", km: "쑤어 쓰데이" },
+      { id: 37, ko: "안녕하세요", km: "쭘리압 쑤어" },
+      { id: 38, ko: "안녕히 가세요 / 안녕히 계세요", km: "리압 리아" },
+      { id: 39, ko: "안녕/잘가요", km: "리아 하으이" },
+      { id: 40, ko: "감사합니다", km: "어꾼" },
+      { id: 41, ko: "정말 감사합니다", km: "어꾼 쯔라은" },
+      { id: 42, ko: "죄송해요/실례해요", km: "쏨또ㅎ" },
+      { id: 43, ko: "괜찮아요/문제없어요", km: "민 아이 떼" },
+      { id: 44, ko: "네-남자", km: "바앗" },
+      { id: 45, ko: "네-여자", km: "짜" },
+      { id: 46, ko: "아니요", km: "떼" },
+      { id: 47, ko: "~하세요/~해주세요", km: "쏨" },
+      { id: 48, ko: "안~/~하지 않다", km: "민" },
+      { id: 49, ko: "~아니에요/~않아요", km: "떼" },
+      { id: 50, ko: "이미/~했어요", km: "하으이" }
+    ];
+
+    // ==================== 상태 변수 ====================
+    let quizQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let wrongAnswers = [];
+    let answeredCurrent = false;
+    let currentMode = 'ko-to-km';
+    let lastRangePool = WORD_LIST.slice();
+
+    // ==================== DOM 요소 ====================
+    const setupScreen = document.getElementById('setup-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+
+    const startNumInput = document.getElementById('start-num');
+    const endNumInput = document.getElementById('end-num');
+    const rangeCountBadge = document.getElementById('range-count-badge');
+    const questionCountInput = document.getElementById('question-count');
+    const setupNotice = document.getElementById('setup-notice');
+    const startBtn = document.getElementById('start-btn');
+
+    const progressText = document.getElementById('progress-text');
+    const scoreBadge = document.getElementById('score-badge');
+    const progressBar = document.getElementById('progress-bar');
+    const backToSetupBtn = document.getElementById('back-to-setup-btn');
+    const questionNumberBadge = document.getElementById('question-number-badge');
+    const questionDirectionLabel = document.getElementById('question-direction-label');
+    const questionPrompt = document.getElementById('question-prompt');
+    const optionsContainer = document.getElementById('options-container');
+    const feedbackBox = document.getElementById('feedback-box');
+    const nextBtn = document.getElementById('next-btn');
+
+    const resultEmoji = document.getElementById('result-emoji');
+    const resultMessage = document.getElementById('result-message');
+    const finalScore = document.getElementById('final-score');
+    const finalAccuracy = document.getElementById('final-accuracy');
+    const wrongCountBadge = document.getElementById('wrong-count-badge');
+    const wrongListEmpty = document.getElementById('wrong-list-empty');
+    const wrongList = document.getElementById('wrong-list');
+    const retryWrongBtn = document.getElementById('retry-wrong-btn');
+    const newQuizBtn = document.getElementById('new-quiz-btn');
+
+    // ==================== 유틸리티 함수 ====================
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function clampNumber(val, min, max) {
+      if (Number.isNaN(val)) return min;
+      return Math.min(Math.max(val, min), max);
+    }
+
+    function showNotice(msg) {
+      if (!msg) {
+        setupNotice.classList.add('hidden');
+        setupNotice.textContent = '';
+        return;
+      }
+      setupNotice.textContent = msg;
+      setupNotice.classList.remove('hidden');
+    }
+
+    function updateRangeBadge() {
+      let s = clampNumber(parseInt(startNumInput.value, 10), 0, 50);
+      let e = clampNumber(parseInt(endNumInput.value, 10), 0, 50);
+      if (s > e) [s, e] = [e, s];
+      const count = e - s + 1;
+      rangeCountBadge.textContent = `총 ${count}개 단어`;
+      return { s, e, count };
+    }
+
+    function showScreen(screen) {
+      setupScreen.classList.add('hidden');
+      quizScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      screen.classList.remove('hidden');
+      screen.classList.remove('animate-fade-in');
+      void screen.offsetWidth; // 리플로우로 애니메이션 재시작
+      screen.classList.add('animate-fade-in');
+    }
+
+    // ==================== 설정 화면 이벤트 ====================
+    startNumInput.addEventListener('input', updateRangeBadge);
+    endNumInput.addEventListener('input', updateRangeBadge);
+
+    // 빠른 범위 프리셋 버튼
+    document.querySelectorAll('.range-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [s, e] = btn.dataset.range.split('-').map(Number);
+        startNumInput.value = s;
+        endNumInput.value = e;
+        updateRangeBadge();
+        showNotice('');
+      });
+    });
+
+    // 문제 수 프리셋 버튼
+    const countBtns = document.querySelectorAll('.count-btn');
+    function highlightCountBtn(activeValue) {
+      countBtns.forEach((b) => {
+        const isMatch = b.dataset.count === String(activeValue);
+        b.className = isMatch
+          ? 'count-btn rounded-xl border border-indigo-500 bg-indigo-50 px-3.5 py-2 text-sm font-semibold text-indigo-700 transition'
+          : 'count-btn rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50';
+      });
+    }
+
+    countBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.count;
+        if (val === 'all') {
+          const { count } = updateRangeBadge();
+          questionCountInput.value = count;
+          highlightCountBtn('all');
+        } else {
+          questionCountInput.value = val;
+          highlightCountBtn(val);
+        }
+      });
+    });
+
+    questionCountInput.addEventListener('input', () => {
+      const val = questionCountInput.value;
+      const presetValues = ['5', '10', '15', '20'];
+      highlightCountBtn(presetValues.includes(val) ? val : '');
+    });
+
+    // 출제 방향 라디오 스타일 토글
+    const modeLabels = document.querySelectorAll('.mode-label');
+    modeLabels.forEach((label) => {
+      label.addEventListener('click', () => {
+        const radio = label.querySelector('input[type="radio"]');
+        radio.checked = true;
+        currentMode = radio.value;
+        modeLabels.forEach((l) => {
+          const checked = l.querySelector('input').checked;
+          l.className = checked
+            ? 'mode-label relative flex cursor-pointer items-center justify-center rounded-xl border-2 border-indigo-500 bg-indigo-50 px-3 py-3 text-center text-sm font-semibold text-indigo-700 transition'
+            : 'mode-label relative flex cursor-pointer items-center justify-center rounded-xl border-2 border-slate-200 bg-white px-3 py-3 text-center text-sm font-semibold text-slate-700 transition hover:border-indigo-200';
+        });
+      });
+    });
+
+    // ==================== 퀴즈 생성 & 시작 ====================
+    function buildQuestionSet(words, mode, poolForDistractors) {
+      return words.map((word) => {
+        // 방향 결정
+        const dir =
+          mode === 'mixed'
+            ? Math.random() < 0.5
+              ? 'ko-to-km'
+              : 'km-to-ko'
+            : mode;
+
+        const targetKey = dir === 'ko-to-km' ? 'km' : 'ko';
+        const correctText = word[targetKey];
+
+        // 오답 보기 추출 풀: 선택 범위가 5개 미만이면 전체 단어장 사용
+        const sourcePool =
+          poolForDistractors.length >= 5 ? poolForDistractors : WORD_LIST;
+
+        // 정답 텍스트와 중복되지 않는 오답 후보 필터링 (예: 46번과 49번의 '떼' 중복 방지)
+        const candidates = shuffleArray(
+          sourcePool.filter(
+            (item) => item.id !== word.id && item[targetKey] !== correctText
+          )
+        );
+
+        const distractors = [];
+        const usedTexts = new Set([correctText]);
+        for (const item of candidates) {
+          const text = item[targetKey];
+          if (!usedTexts.has(text)) {
+            usedTexts.add(text);
+            distractors.push(text);
+          }
+          if (distractors.length === 4) break;
+        }
+
+        // 혹시 모를 부족분은 전체 단어장에서 보충
+        if (distractors.length < 4) {
+          const fallback = shuffleArray(WORD_LIST);
+          for (const item of fallback) {
+            const text = item[targetKey];
+            if (!usedTexts.has(text)) {
+              usedTexts.add(text);
+              distractors.push(text);
+            }
+            if (distractors.length === 4) break;
+          }
+        }
+
+        const options = shuffleArray([correctText, ...distractors]);
+
+        return {
+          word,
+          dir,
+          promptText: dir === 'ko-to-km' ? word.ko : word.km,
+          correctText,
+          options,
+        };
+      });
+    }
+
+    function startQuizFromSetup() {
+      let s = clampNumber(parseInt(startNumInput.value, 10), 0, 50);
+      let e = clampNumber(parseInt(endNumInput.value, 10), 0, 50);
+      const notices = [];
+
+      // 시작 번호가 끝 번호보다 클 경우 자동 스왑
+      if (s > e) {
+        [s, e] = [e, s];
+        notices.push(`시작 번호가 끝 번호보다 커서 ${s}번 ~ ${e}번으로 자동 조정했어요.`);
+      }
+
+      startNumInput.value = s;
+      endNumInput.value = e;
+      updateRangeBadge();
+
+      const rangeWords = WORD_LIST.filter((w) => w.id >= s && w.id <= e);
+      lastRangePool = rangeWords;
+
+      let requestedCount = parseInt(questionCountInput.value, 10);
+      if (Number.isNaN(requestedCount) || requestedCount < 1) {
+        requestedCount = 1;
+      }
+
+      // 문제 수가 범위 내 단어 수보다 많을 경우 자동 조정
+      if (requestedCount > rangeWords.length) {
+        requestedCount = rangeWords.length;
+        notices.push(`선택 범위의 단어가 ${rangeWords.length}개여서 문제 수를 ${requestedCount}개로 조정했어요.`);
+      }
+      questionCountInput.value = requestedCount;
+
+      showNotice(notices.join(' '));
+
+      const selectedModeRadio = document.querySelector('input[name="quiz-mode"]:checked');
+      currentMode = selectedModeRadio ? selectedModeRadio.value : 'ko-to-km';
+
+      const pickedWords = shuffleArray(rangeWords).slice(0, requestedCount);
+      quizQuestions = buildQuestionSet(pickedWords, currentMode, rangeWords);
+      currentIndex = 0;
+      score = 0;
+      wrongAnswers = [];
+
+      showScreen(quizScreen);
+      renderQuestion();
+    }
+
+    startBtn.addEventListener('click', startQuizFromSetup);
+
+    // ==================== 퀴즈 진행 화면 렌더링 ====================
+    function renderQuestion() {
+      answeredCurrent = false;
+      const q = quizQuestions[currentIndex];
+      const total = quizQuestions.length;
+
+      progressText.textContent = `${currentIndex + 1} / ${total}`;
+      scoreBadge.textContent = `점수: ${score}`;
+      progressBar.style.width = `${((currentIndex + 1) / total) * 100}%`;
+
+      questionNumberBadge.textContent = `#${q.word.id}`;
+      questionDirectionLabel.textContent =
+        q.dir === 'ko-to-km' ? '한국어 → 크메르어 발음' : '크메르어 발음 → 한국어';
+      questionPrompt.textContent = q.promptText;
+
+      // 피드백 초기화
+      feedbackBox.className = 'mt-4 hidden rounded-2xl px-4 py-3.5 text-center text-sm font-semibold sm:text-base';
+      feedbackBox.textContent = '';
+
+      // 다음 버튼 초기화
+      nextBtn.disabled = true;
+      nextBtn.textContent = currentIndex === total - 1 ? '결과 보기' : '다음 문제';
+      nextBtn.className =
+        'mt-5 w-full rounded-2xl bg-slate-200 px-6 py-3.5 text-base font-bold text-slate-400 transition disabled:cursor-not-allowed';
+
+      // 보기 5개 생성
+      optionsContainer.innerHTML = '';
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.option = optText;
+        btn.className =
+          'option-btn flex w-full items-center gap-3 rounded-2xl border-2 border-slate-200 bg-white px-4 py-3.5 text-left text-base font-semibold text-slate-800 transition hover:border-indigo-400 hover:bg-indigo-50/40 active:scale-[0.99]';
+        btn.innerHTML = `
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-600">
+            ${idx + 1}
+          </span>
+          <span class="break-keep">${optText}</span>
+        `;
+        btn.addEventListener('click', () => handleOptionClick(btn, optText));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function handleOptionClick(selectedBtn, selectedText) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+
+      const q = quizQuestions[currentIndex];
+      const isCorrect = selectedText === q.correctText;
+      const allBtns = optionsContainer.querySelectorAll('.option-btn');
+
+      allBtns.forEach((btn) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:border-indigo-400', 'hover:bg-indigo-50/40', 'active:scale-[0.99]');
+        btn.classList.add('cursor-default');
+
+        const text = btn.dataset.option;
+        const badge = btn.querySelector('span:first-child');
+
+        if (text === q.correctText) {
+          btn.className =
+            'option-btn flex w-full items-center gap-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 px-4 py-3.5 text-left text-base font-bold text-emerald-800 transition';
+          badge.className =
+            'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-xs font-bold text-white';
+        } else if (btn === selectedBtn && !isCorrect) {
+          btn.className =
+            'option-btn flex w-full items-center gap-3 rounded-2xl border-2 border-rose-500 bg-rose-50 px-4 py-3.5 text-left text-base font-bold text-rose-800 transition';
+          badge.className =
+            'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-rose-500 text-xs font-bold text-white';
+        } else {
+          btn.classList.add('opacity-60');
+        }
+      });
+
+      if (isCorrect) {
+        score += 1;
+        scoreBadge.textContent = `점수: ${score}`;
+        feedbackBox.textContent = '정답입니다!';
+        feedbackBox.className =
+          'mt-4 rounded-2xl bg-emerald-50 px-4 py-3.5 text-center text-sm font-bold text-emerald-700 ring-1 ring-emerald-200 sm:text-base';
+      } else {
+        wrongAnswers.push(q.word);
+        feedbackBox.textContent = `아쉬워요! 정답은 ${q.correctText}입니다.`;
+        feedbackBox.className =
+          'mt-4 rounded-2xl bg-rose-50 px-4 py-3.5 text-center text-sm font-bold text-rose-700 ring-1 ring-rose-200 sm:text-base';
+      }
+
+      // 다음 문제 / 결과 보기 버튼 활성화
+      nextBtn.disabled = false;
+      nextBtn.className =
+        'mt-5 w-full rounded-2xl bg-indigo-600 px-6 py-3.5 text-base font-bold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700 active:scale-[0.99]';
+    }
+
+    nextBtn.addEventListener('click', () => {
+      if (!answeredCurrent) return;
+      if (currentIndex < quizQuestions.length - 1) {
+        currentIndex += 1;
+        renderQuestion();
+      } else {
+        renderResult();
+      }
+    });
+
+    backToSetupBtn.addEventListener('click', () => {
+      showScreen(setupScreen);
+    });
+
+    // ==================== 결과 화면 렌더링 ====================
+    function renderResult() {
+      const total = quizQuestions.length;
+      const accuracy = total > 0 ? Math.round((score / total) * 100) : 0;
+
+      finalScore.textContent = `${score} / ${total}`;
+      finalAccuracy.textContent = `${accuracy}%`;
+
+      if (accuracy === 100) {
+        resultEmoji.textContent = '🏆';
+        resultMessage.textContent = '완벽해요! 이 범위는 완전히 마스터하셨네요.';
+      } else if (accuracy >= 80) {
+        resultEmoji.textContent = '🎉';
+        resultMessage.textContent = '아주 잘하셨어요! 틀린 것만 가볍게 한 번 더 보세요.';
+      } else if (accuracy >= 50) {
+        resultEmoji.textContent = '💪';
+        resultMessage.textContent = '절반 이상 맞췄어요! 오답 노트로 복습해볼까요?';
+      } else {
+        resultEmoji.textContent = '📚';
+        resultMessage.textContent = '시작이 반이에요! 오답 노트를 보며 다시 도전해보세요.';
+      }
+
+      // 오답 노트
+      wrongCountBadge.textContent = `${wrongAnswers.length}개`;
+      wrongList.innerHTML = '';
+
+      if (wrongAnswers.length === 0) {
+        wrongListEmpty.classList.remove('hidden');
+        retryWrongBtn.classList.add('hidden');
+      } else {
+        wrongListEmpty.classList.add('hidden');
+        retryWrongBtn.classList.remove('hidden');
+
+        wrongAnswers.forEach((w) => {
+          const item = document.createElement('div');
+          item.className =
+            'flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3';
+          item.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="shrink-0 rounded-lg bg-white px-2 py-1 text-xs font-bold text-slate-600 ring-1 ring-slate-200">
+                #${w.id}
+              </span>
+              <span class="truncate text-sm font-semibold text-slate-800 sm:text-base">${w.ko}</span>
+            </div>
+            <span class="shrink-0 text-sm font-bold text-indigo-600 sm:text-base">${w.km}</span>
+          `;
+          wrongList.appendChild(item);
+        });
+      }
+
+      showScreen(resultScreen);
+    }
+
+    // 틀린 문제만 다시 풀기
+    retryWrongBtn.addEventListener('click', () => {
+      if (wrongAnswers.length === 0) return;
+      const picked = shuffleArray(wrongAnswers);
+      quizQuestions = buildQuestionSet(picked, currentMode, lastRangePool);
+      currentIndex = 0;
+      score = 0;
+      wrongAnswers = [];
+      showScreen(quizScreen);
+      renderQuestion();
+    });
+
+    // 새 퀴즈 설정하기
+    newQuizBtn.addEventListener('click', () => {
+      showScreen(setupScreen);
+    });
+
+    // 초기화
+    updateRangeBadge();
+  </script>
+</body>
+</html>
+```
