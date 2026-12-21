@@ -126,16 +126,12 @@
     <div class="maintenance-inner">
       <h1>사이트를 수정하고 있습니다</h1>
       <p>더 좋은 모습으로 찾아뵙기 위해 작업 중입니다.</p>
-      <p>이용에 불편을 드려 죄송합니다. 작업이 끝나면 바로 다시 열겠습니다.</p>
+      <p>이용에 불편을 드려 죄송합니다. 나중에 완료되면 열어드리겠습니다.</p>
 
       <ul class="info">
         <li>
           <span class="label">상태</span>
           <span><span class="status-dot"></span>수정 작업 중</span>
-        </li>
-        <li>
-          <span class="label">예상 완료</span>
-          <span id="eta">추후 공지</span>
         </li>
       </ul>
     </div>
@@ -143,7 +139,7 @@
 
   <!-- ===== 방식 2: 상단 배너 ===== -->
   <div class="notice-bar" id="noticeBar" role="status" hidden>
-    현재 사이트 수정 작업 중입니다.
+    현재 사이트 수정 작업 중입니다. 일부 기능이 원활하지 않을 수 있어요.
     <button type="button" id="noticeClose" aria-label="공지 닫기">&times;</button>
   </div>
 
@@ -161,8 +157,6 @@
 
     /* ===== 동작 ===== */
     (function () {
-      document.getElementById("eta").textContent = ETA;
-
       if (MODE === "page") {
         document.getElementById("maintenancePage").hidden = false;
         return;
