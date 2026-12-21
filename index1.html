@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>크메르어 단어 퀴즈 마스터 (0~310)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .pulse-once {
+            animation: pulseOnce 0.35s ease-in-out;
+        }
+        @keyframes pulseOnce {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- 헤더 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('quiz')">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm">
+                    KM
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight">크메르어 단어 퀴즈</h1>
+                    <p class="text-[11px] text-slate-500 font-medium hidden sm:block">0~310 필수 회화 & 단어 암기</p>
+                </div>
+            </div>
+
+            <nav class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <button id="tab-quiz-btn" onclick="switchTab('quiz')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-indigo-600 shadow-sm">
+                    퀴즈 풀기
+                </button>
+                <button id="tab-list-btn" onclick="switchTab('list')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
+                    단어장 (311)
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <!-- 퀴즈 탭 -->
+        <section id="tab-quiz" class="space-y-6 fade-in">
+            <!-- 1. 설정 화면 -->
+            <div id="setup-view" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-8 space-y-7">
+                <div class="text-center space-y-1.5">
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">퀴즈 설정</h2>
+                    <p class="text-sm text-slate-500">모드와 범위를 선택하고 암기를 시작해보세요.</p>
+                </div>
+
+                <!-- 퀴즈 모드 선택 -->
+                <div class="space-y-2.5">
+                    <label class="block text-sm font-bold text-slate-800">퀴즈 모드</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="quizMode" value="ko2km" class="peer sr-only" checked>
+                            <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/60 hover:bg-slate-50 transition-all">
+                                <div class="font-bold text-slate-900 text-sm sm:text-base">한국어 → 크메르어 발음</div>
+                                <div class="text-xs text-slate-500 mt-1">뜻을 보고 알맞은 발음을 고릅니다 (5지선다)</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="quizMode" value="km2ko" class="peer sr-only">
+                            <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/60 hover:bg-slate-50 transition-all">
+                                <div class="font-bold text-slate-900 text-sm sm:text-base">크메르어 발음 → 한국어</div>
+                                <div class="text-xs text-slate-500 mt-1">발음을 보고 알맞은 뜻을 고릅니다 (5지선다)</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="quizMode" value="mixed" class="peer sr-only">
+                            <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/60 hover:bg-slate-50 transition-all">
+                                <div class="font-bold text-slate-900 text-sm sm:text-base">혼합 모드 (5지선다)</div>
+                                <div class="text-xs text-slate-500 mt-1">뜻→발음, 발음→뜻이 랜덤으로 출제됩니다.</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="quizMode" value="ox" class="peer sr-only">
+                            <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/60 hover:bg-slate-50 transition-all">
+                                <div class="font-bold text-slate-900 text-sm sm:text-base">OX 퀴즈</div>
+                                <div class="text-xs text-slate-500 mt-1">뜻과 발음의 짝이 맞는지 판단합니다.</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 단어 범위 선택 -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-sm font-bold text-slate-800">출제 범위</label>
+                        <span id="wrong-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">오답 노트: 0개</span>
+                    </div>
+                    <select id="range-select" class="w-full p-3.5 rounded-xl border-2 border-slate-200 bg-white font-semibold text-sm text-slate-800 focus:outline-none focus:border-indigo-600">
+                        <option value="all">전체 범위 (0 ~ 310번 / 311단어)</option>
+                        <option value="0-50">0 ~ 50번 (숫자, 대명사, 기본 인사)</option>
+                        <option value="51-100">51 ~ 100번 (기본 동사, 식당, 일상)</option>
+                        <option value="101-150">101 ~ 150번 (시간, 신체, 방향, 교통)</option>
+                        <option value="151-200">151 ~ 200번 (쇼핑, 자기소개, 직업, 사진)</option>
+                        <option value="201-255">201 ~ 255번 (학교, 대화, 신앙, 색깔, 교실)</option>
+                        <option value="256-310">256 ~ 310번 (수업 표현, 칭찬, 응원)</option>
+                        <option value="wrong">오답 노트만 풀기 (틀렸던 단어)</option>
+                    </select>
+                </div>
+
+                <!-- 문제 수 & 옵션 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                    <div class="space-y-1.5">
+                        <label for="question-count" class="block text-sm font-bold text-slate-800">문제 수</label>
+                        <select id="question-count" class="w-full p-3 rounded-xl border-2 border-slate-200 bg-white font-semibold text-sm text-slate-800 focus:outline-none focus:border-indigo-600">
+                            <option value="10">10문제</option>
+                            <option value="20" selected>20문제</option>
+                            <option value="30">30문제</option>
+                            <option value="50">50문제</option>
+                            <option value="all">선택 범위 전체</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center justify-between sm:justify-start gap-3 pt-1 sm:pt-6">
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="auto-next-toggle" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                            <span class="ml-3 text-sm font-semibold text-slate-700">정답 시 자동으로 넘어가기</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="setup-alert" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-medium text-center"></div>
+
+                <!-- 시작 버튼 -->
+                <button onclick="startQuiz()" class="w-full py-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-base shadow-md shadow-indigo-200 transition-all">
+                    퀴즈 시작하기
+                </button>
+            </div>
+
+            <!-- 2. 퀴즈 진행 화면 -->
+            <div id="quiz-view" class="hidden space-y-5 fade-in">
+                <!-- 상단 상태 바 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center gap-2">
+                        <button onclick="confirmExitQuiz()" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition-colors">
+                            ← 나가기
+                        </button>
+                        <span id="quiz-mode-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700">모드</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs sm:text-sm font-bold">
+                        <span id="streak-badge" class="hidden px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800">🔥 0연속</span>
+                        <span class="text-slate-600"><span id="current-index-text" class="text-slate-900">1</span> / <span id="total-count-text">20</span></span>
+                    </div>
+                </div>
+
+                <!-- 진행률 바 -->
+                <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+
+                <!-- 문제 카드 -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10 text-center space-y-4">
+                    <div class="flex items-center justify-center gap-2">
+                        <span id="question-word-id" class="text-xs font-bold text-slate-400">단어 #0</span>
+                    </div>
+                    <div id="question-prompt" class="text-sm font-semibold text-indigo-600">알맞은 크메르어 발음은?</div>
+                    <div id="question-text" class="text-2xl sm:text-4xl font-extrabold text-slate-900 break-keep leading-snug">
+                        안녕하세요
+                    </div>
+                    <!-- OX 퀴즈 전용 매칭 카드 -->
+                    <div id="ox-pair-box" class="hidden mt-4 p-4 sm:p-5 rounded-xl bg-slate-50 border-2 border-slate-200 max-w-md mx-auto">
+                        <div class="text-xs font-semibold text-slate-400 mb-1">제시된 크메르어 발음</div>
+                        <div id="ox-pron-text" class="text-xl sm:text-2xl font-extrabold text-indigo-700 break-keep"></div>
+                    </div>
+                </div>
+
+                <!-- 5지선다 보기 영역 -->
+                <div id="choices-container" class="grid grid-cols-1 gap-2.5"></div>
+
+                <!-- OX 버튼 영역 -->
+                <div id="ox-buttons-container" class="hidden grid grid-cols-2 gap-4">
+                    <button id="btn-ox-o" onclick="selectOXAnswer(true)" class="py-7 sm:py-9 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-500 hover:bg-emerald-50 transition-all shadow-sm flex flex-col items-center gap-1.5 group">
+                        <span class="text-4xl sm:text-5xl font-black text-emerald-600 group-hover:scale-110 transition-transform">O</span>
+                        <span class="text-xs sm:text-sm font-bold text-slate-500">맞다 (O / ← / 1)</span>
+                    </button>
+                    <button id="btn-ox-x" onclick="selectOXAnswer(false)" class="py-7 sm:py-9 rounded-2xl border-2 border-slate-200 bg-white hover:border-rose-500 hover:bg-rose-50 transition-all shadow-sm flex flex-col items-center gap-1.5 group">
+                        <span class="text-4xl sm:text-5xl font-black text-rose-600 group-hover:scale-110 transition-transform">X</span>
+                        <span class="text-xs sm:text-sm font-bold text-slate-500">틀리다 (X / → / 2)</span>
+                    </button>
+                </div>
+
+                <!-- 피드백 및 다음 문제 버튼 -->
+                <div id="feedback-box" class="hidden p-4 sm:p-5 rounded-2xl border text-sm sm:text-base font-bold flex flex-col sm:flex-row items-center justify-between gap-3 fade-in">
+                    <div id="feedback-message" class="text-center sm:text-left"></div>
+                    <button id="next-question-btn" onclick="nextQuestion()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-all shrink-0">
+                        다음 문제 (Enter) →
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. 결과 화면 -->
+            <div id="result-view" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10 text-center space-y-6 fade-in">
+                <div class="space-y-2">
+                    <div id="result-emoji" class="text-5xl">🎉</div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">퀴즈 완료!</h2>
+                    <p id="result-subtitle" class="text-sm text-slate-500">수고하셨습니다.</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+                        <div class="text-xs font-semibold text-slate-500">정답률</div>
+                        <div id="result-accuracy" class="text-xl sm:text-2xl font-extrabold text-indigo-600 mt-1">0%</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+                        <div class="text-xs font-semibold text-emerald-700">정답</div>
+                        <div id="result-correct" class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-rose-50 border border-rose-100">
+                        <div class="text-xs font-semibold text-rose-700">오답</div>
+                        <div id="result-wrong" class="text-xl sm:text-2xl font-extrabold text-rose-600 mt-1">0</div>
+                    </div>
+                </div>
+
+                <div id="result-wrong-list-wrapper" class="hidden text-left max-w-lg mx-auto space-y-2 pt-2">
+                    <h3 class="text-sm font-bold text-slate-800">이번에 틀린 단어 (오답 노트에 자동 저장됨)</h3>
+                    <div id="result-wrong-list" class="max-h-60 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl bg-slate-50/50"></div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                    <button id="retry-wrong-btn" onclick="startWrongRetry()" class="hidden px-6 py-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition-all">
+                        틀린 문제만 다시 풀기
+                    </button>
+                    <button onclick="showSetupView()" class="px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition-all">
+                        새 퀴즈 설정하기
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 단어장 탭 -->
+        <section id="tab-list" class="hidden space-y-4 fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input id="search-input" type="text" placeholder="번호, 한국어 뜻, 크메르어 발음 검색..." oninput="renderWordList()" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-600">
+                    <select id="list-range-filter" onchange="renderWordList()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 focus:outline-none focus:border-indigo-600">
+                        <option value="all">전체 보기 (311)</option>
+                        <option value="0-50">0 ~ 50</option>
+                        <option value="51-100">51 ~ 100</option>
+                        <option value="101-150">101 ~ 150</option>
+                        <option value="151-200">151 ~ 200</option>
+                        <option value="201-255">201 ~ 255</option>
+                        <option value="256-310">256 ~ 310</option>
+                        <option value="wrong">오답 노트만</option>
+                    </select>
+                </div>
+                <div class="flex items-center justify-between text-xs text-slate-500 font-medium px-1">
+                    <span id="list-count-text">총 311개 단어 표시 중</span>
+                    <button onclick="clearWrongNotes()" class="text-rose-600 hover:underline font-semibold">오답 노트 초기화</button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
+                                <th class="py-3 px-4 w-16 text-center">번호</th>
+                                <th class="py-3 px-4">한국어</th>
+                                <th class="py-3 px-4">크메르어 발음</th>
+                                <th class="py-3 px-4 w-20 text-center">오답</th>
+                            </tr>
+                        </thead>
+                        <tbody id="word-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 나가기 확인 모달 (confirm 대체) -->
+    <div id="exit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4 text-center fade-in">
+            <h3 class="text-lg font-extrabold text-slate-900">퀴즈를 종료할까요?</h3>
+            <p class="text-sm text-slate-500">진행 중인 퀴즈 기록은 저장되지 않습니다.</p>
+            <div class="flex gap-2.5 pt-2">
+                <button onclick="closeExitModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">계속 풀기</button>
+                <button onclick="exitToSetup()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">나가기</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 크메르어 단어 전체 데이터 (0 ~ 310번, 총 311개)
+        const WORDS = [
+                      { id: 0, ko: "0", km: "쏘은" },
+            { id: 1, ko: "1", km: "무이" },
+            { id: 2, ko: "2", km: "삐" },
+            { id: 3, ko: "3", km: "바이" },
+            { id: 4, ko: "4", km: "부온" },
+            { id: 5, ko: "5", km: "쁘람" },
+            { id: 6, ko: "6", km: "쁘람 무어이" },
+            { id: 7, ko: "7", km: "쁘람 삐" },
+            { id: 8, ko: "8", km: "쁘람 바이" },
+            { id: 9, ko: "9", km: "쁘람 부온" },
+            { id: 10, ko: "10", km: "덥" },
+            { id: 11, ko: "11", km: "덥 무어이" },
+            { id: 12, ko: "12", km: "덥 삐" },
+            { id: 13, ko: "20", km: "머파이" },
+            { id: 14, ko: "30", km: "쌈썹" },
+            { id: 15, ko: "40", km: "쌔썹" },
+            { id: 16, ko: "50", km: "하썹" },
+            { id: 17, ko: "60", km: "혹썹" },
+            { id: 18, ko: "70", km: "쩻썹" },
+            { id: 19, ko: "80", km: "빠에트썹" },
+            { id: 20, ko: "90", km: "까우썹" },
+            { id: 21, ko: "100", km: "무어이 로이" },
+            { id: 22, ko: "나 / 저", km: "크뇸" },
+            { id: 23, ko: "이름", km: "츠무어ㅎ" },
+            { id: 24, ko: "이름이 뭐예요?", km: "네악 츠무어ㅎ 아이?" },
+            { id: 25, ko: "제 이름은 ○○예요", km: "크뇸 츠무어ㅎ ○○" },
+            { id: 26, ko: "너 / 당신", km: "네악" },
+            { id: 27, ko: "당신은요?", km: "네악 위ㅎ?" },
+            { id: 28, ko: "우리", km: "여응" },
+            { id: 29, ko: "아이 / 아이들", km: "꼰" },
+            { id: 30, ko: "엄마", km: "막" },
+            { id: 31, ko: "아빠", km: "빠" },
+            { id: 32, ko: "형 / 오빠 / 언니 / 누나", km: "봉" },
+            { id: 33, ko: "동생", km: "뿌온" },
+            { id: 34, ko: "친구", km: "미뜨" },
+            { id: 35, ko: "선생님", km: "끄루" },
+            { id: 36, ko: "안녕 / 안녕하세요!", km: "쑤어 쓰데이" },
+            { id: 37, ko: "안녕하세요", km: "쭘리압 쑤어" },
+            { id: 38, ko: "안녕히 가세요 / 안녕히 계세요", km: "쭘리압 리아" },
+            { id: 39, ko: "안녕 / 잘 가요", km: "리아 하으이" },
+            { id: 40, ko: "감사합니다", km: "어꾼" },
+            { id: 41, ko: "정말 감사합니다", km: "어꾼 쯔라은" },
+            { id: 42, ko: "죄송해요 / 실례해요", km: "쏨 또ㅎ" },
+            { id: 43, ko: "괜찮아요 / 문제없어요", km: "민 아이 떼" },
+            { id: 44, ko: "네 — 남자", km: "바앗" },
+            { id: 45, ko: "네 — 여자", km: "짜" },
+            { id: 46, ko: "아니요", km: "떼" },
+            { id: 47, ko: "~하세요 / ~해주세요", km: "쏨" },
+            { id: 48, ko: "안 ~ / ~하지 않다", km: "민" },
+            { id: 49, ko: "~아니에요 / ~않아요", km: "떼" },
+            { id: 50, ko: "이미 / ~했어요", km: "하으이" },
+            { id: 51, ko: "아직", km: "너우" },
+            { id: 52, ko: "더 / 또", km: "띠엇" },
+            { id: 53, ko: "많이", km: "쯔라언" },
+            { id: 54, ko: "조금 / 잠깐", km: "뻔띠츠" },
+            { id: 55, ko: "같이 / 함께", km: "지아 무이 크니어" },
+            { id: 56, ko: "뭐", km: "아웨이 / 에이 (둘 다 자주 사용)" },
+            { id: 57, ko: "어디", km: "에 나" },
+            { id: 58, ko: "알다 / 알아요", km: "덩" },
+            { id: 59, ko: "몰라요", km: "민 덩 떼" },
+            { id: 60, ko: "이해해요 / 이해 못해요", km: "율 / 민 율 떼" },
+            { id: 61, ko: "천천히", km: "예읏 예읏 (Yeut yeut)" },
+            { id: 62, ko: "천천히 말해주세요", km: "쏨 니예이 예읏예읏" },
+            { id: 63, ko: "다시 / 한 번 더", km: "머덩 띠앗" },
+            { id: 64, ko: "다시 말해주세요", km: "쏨 니예이 머덩 띠앗" },
+            { id: 65, ko: "뭐 해요?", km: "트워 아웨이? / 트워 에이? (둘 다 사용 가능)" },
+            { id: 66, ko: "있다 / ~에 있다", km: "너우" },
+            { id: 67, ko: "어디 있어요?", km: "너우 에 나?" },
+            { id: 68, ko: "여기 / 이거", km: "니ㅎ" },
+            { id: 69, ko: "여기 있어요", km: "너우 니ㅎ" },
+            { id: 70, ko: "저기 / 거기", km: "누ㅎ" },
+            { id: 71, ko: "누구예요?", km: "네악 나?" },
+            { id: 72, ko: "가다", km: "떠우" },
+            { id: 73, ko: "어디 가요?", km: "떠우 나?" },
+            { id: 74, ko: "같이 가요", km: "떠우 지아 무이 크니어" },
+            { id: 75, ko: "오다", km: "목" },
+            { id: 76, ko: "여기 와요", km: "목 니ㅎ" },
+            { id: 77, ko: "먹다", km: "냠" },
+            { id: 78, ko: "밥 / 식사", km: "바이" },
+            { id: 79, ko: "밥 먹었어요?", km: "냠 바이 하으이 너우?" },
+            { id: 80, ko: "먹었어요", km: "냠 하으이" },
+            { id: 81, ko: "아직요", km: "너우" },
+            { id: 82, ko: "맛있어요", km: "츠응안 ㅎ" },
+            { id: 83, ko: "정말 맛있어요", km: "츠응안 ㅎ 나 ㅎ" },
+            { id: 84, ko: "물", km: "뜩" },
+            { id: 85, ko: "마시다", km: "픅" },
+            { id: 86, ko: "물 주세요", km: "쏨 뜩" },
+            { id: 87, ko: "배고파요", km: "클리안" },
+            { id: 88, ko: "배불러요", km: "츠에잇" },
+            { id: 89, ko: "맵다", km: "허어" },
+            { id: 90, ko: "안 매워요", km: "민 허어 떼" },
+            { id: 91, ko: "조금만 주세요", km: "쏨 아오이 뻔띠츠" },
+            { id: 92, ko: "더 주세요", km: "쏨 띠엇" },
+            { id: 93, ko: "됐어요 / 충분해요", km: "반 하으이 / 끄룹 끄런 하으이" },
+            { id: 94, ko: "고수 빼주세요", km: "쏨 꼼 다악 찌반수" },
+            { id: 95, ko: "자다", km: "껭" },
+            { id: 96, ko: "일어나다", km: "끄라욱 ㄹ라응" },
+            { id: 97, ko: "앉다", km: "엉꾸이" },
+            { id: 98, ko: "서다", km: "초" },
+            { id: 99, ko: "놀다", km: "ㄹ렝" },
+            { id: 100, ko: "기다리다", km: "롱 짬" },
+            { id: 101, ko: "잠깐 기다려주세요", km: "쏨 롱 짬 뻔띠츠" },
+            { id: 102, ko: "빨리", km: "ㄹ리우은" },
+            { id: 103, ko: "화장실", km: "번뚭뜩" },
+            { id: 104, ko: "화장실 어디예요?", km: "번뚭뜩 너우 에 나?" },
+            { id: 105, ko: "이거 주세요", km: "쏨 아오이 니ㅎ" },
+            { id: 106, ko: "저거 주세요", km: "쏨 아오이 누ㅎ" },
+            { id: 107, ko: "~ 주세요 / ~해주세요", km: "쏨 + 단어" },
+            { id: 108, ko: "몇 / 몇 개", km: "뽄만" },
+            { id: 109, ko: "몇 명", km: "뽄만 네악" },
+            { id: 110, ko: "지금", km: "에일로우" },
+            { id: 111, ko: "오늘", km: "트응아이 니ㅎ" },
+            { id: 112, ko: "내일", km: "트응아이 쓰아엑" },
+            { id: 113, ko: "어제", km: "마쎌 멘 ㅎ" },
+            { id: 114, ko: "언제", km: "뻴 나?" },
+            { id: 115, ko: "사다", km: "띤 ㅎ" },
+            { id: 116, ko: "일하다", km: "트워 까" },
+            { id: 117, ko: "좋아하다", km: "쫄 쩻" },
+            { id: 118, ko: "크다 / 커요", km: "톰" },
+            { id: 119, ko: "작다 / 작아요", km: "또쯔" },
+            { id: 120, ko: "많다 / 많아요", km: "쯔라은" },
+            { id: 121, ko: "필요하다", km: "뜨러우 까" },
+            { id: 122, ko: "도와주다", km: "쭈이" },
+            { id: 123, ko: "너무", km: "뻭" },
+            { id: 124, ko: "할 수 있다", km: "아츠 트워 반" },
+            { id: 125, ko: "~하고 싶어요", km: "쩡 트워" },
+            { id: 126, ko: "가고 싶어요", km: "쩡 떠우" },
+            { id: 127, ko: "먹고 싶어요", km: "쩡 냠" },
+            { id: 128, ko: "마시고 싶어요", km: "쩡 픅" },
+            { id: 129, ko: "뭐 먹고 싶어요?", km: "쩡 냠 에이?" },
+            { id: 130, ko: "어디에 가고 싶어요?", km: "쩡 떠우 나?" },
+            { id: 131, ko: "몸", km: "클루언" },
+            { id: 132, ko: "머리", km: "끄발" },
+            { id: 133, ko: "눈", km: "프넥" },
+            { id: 134, ko: "코", km: "쯔러모ㅎ" },
+            { id: 135, ko: "입", km: "모앗" },
+            { id: 136, ko: "손", km: "다이" },
+            { id: 137, ko: "발", km: "쩌응" },
+            { id: 138, ko: "배", km: "뿌ㅎ" },
+            { id: 139, ko: "어디가 아파요?", km: "츠 뜨렁 나? / 츠 껀라엔ㅎ 나?" },
+            { id: 140, ko: "직진", km: "떠우 뜨렁" },
+            { id: 141, ko: "왼쪽", km: "캉츠웽" },
+            { id: 142, ko: "오른쪽", km: "캉쓰담" },
+            { id: 143, ko: "멈춰 주세요! (차)", km: "쏨 촙 띠니" },
+            { id: 144, ko: "지도", km: "파엔 띠" },
+            { id: 145, ko: "자동차", km: "란" },
+            { id: 146, ko: "버스", km: "란 끄롱" },
+            { id: 147, ko: "가깝다", km: "찟" },
+            { id: 148, ko: "멀다", km: "츠응아이" },
+            { id: 149, ko: "호텔", km: "선다키아" },
+            { id: 150, ko: "출발해요", km: "쩬ㅎ 떠우 하으이" },
+            { id: 151, ko: "얼마예요?", km: "틀라이 뽄만?" },
+            { id: 152, ko: "너무 비싸요", km: "틀라이 뻭" },
+            { id: 153, ko: "조금만 깎아주세요", km: "쏨 쪼 ㅎ 틀라이 뻔 띠츠" },
+            { id: 154, ko: "더 깎아주세요", km: "쏨 쪼ㅎ 틀라이 띠앗" },
+            { id: 155, ko: "이거 얼마예요?", km: "니ㅎ 틀라이 뽄만?" },
+            { id: 156, ko: "저거 얼마예요?", km: "누ㅎ 틀라이 뽄만?" },
+            { id: 157, ko: "이거 주세요", km: "쏨 아오이 니ㅎ" },
+            { id: 158, ko: "이거 살게요", km: "크뇸 띤ㅎ 니ㅎ" },
+            { id: 159, ko: "조금만 주세요", km: "쏨 아오이 뻔띠츠" },
+            { id: 160, ko: "좋아요, 살게요", km: "ㄹ라어 트뇸 띤ㅎ" },
+            { id: 161, ko: "몇 살이에요?", km: "아유 뽄만?" },
+            { id: 162, ko: "남편", km: "쁘데이" },
+            { id: 163, ko: "아내", km: "쁘러뿐" },
+            { id: 164, ko: "부모님", km: "아오우뿍 마다이" },
+            { id: 165, ko: "형제자매", km: "벙 쁘온" },
+            { id: 166, ko: "혼자", km: "마낙 엥" },
+            { id: 167, ko: "어디 살아요?", km: "너우 나?" },
+            { id: 168, ko: "고향", km: "쓰록 껌 나읏" },
+            { id: 169, ko: "어떤 음식 좋아해요?", km: "쫄 쩻 아하 아웨이?" },
+            { id: 170, ko: "매운 음식 좋아해요?", km: "쫄 쩻 아하 허어 떼?" },
+            { id: 171, ko: "커피 좋아해요?", km: "쫄 쩻 까페 떼?" },
+            { id: 172, ko: "좋아하는 게 뭐예요?", km: "쫄쩻 에이?" },
+            { id: 173, ko: "저는 캄보디아를 좋아해요", km: "크뇸 쫄 쩻 쁘러떼스 깜푸찌아" },
+            { id: 174, ko: "한국 음식", km: "아하 꼬레" },
+            { id: 175, ko: "한국에 가고 싶어요?", km: "쩡 떠우 쁘러떼스 꼬레 떼?" },
+            { id: 176, ko: "어디서 왔어요?", km: "모 삐 나?" },
+            { id: 177, ko: "어디 살아요?", km: "너우 나?" },
+            { id: 178, ko: "BTS 알아요?", km: "쓰꼬알 BTS 떼?" },
+            { id: 179, ko: "블랙핑크 알아요?", km: "쓰꼬알 Blackpink 떼?" },
+            { id: 180, ko: "장래희망이 뭐예요?", km: "네악 쩡 트워 아웨이 뻴 캉 묵?" },
+            { id: 181, ko: "친구해요", km: "트워 찌아 믿 팍" },
+            { id: 182, ko: "회사원", km: "뽁까륵 끄롬 훈" },
+            { id: 183, ko: "선생님", km: "ㄹ라옥 끄루" },
+            { id: 184, ko: "주부", km: "메 프따스ㅎ" },
+            { id: 185, ko: "취업 준비생", km: "껌뿡 록 까 응이아" },
+            { id: 186, ko: "저는 ~예요", km: "크뇸 치어 + 직업" },
+            { id: 187, ko: "같이 이야기해요", km: "니예이 찌아 무이 크니아" },
+            { id: 188, ko: "만나서 반가워요", km: "릭 리아이 나ㅎ 델 반 쭈업 네악" },
+            { id: 189, ko: "친절해요", km: "쩻 라어 / 락 닥" },
+            { id: 190, ko: "좋은 사람", km: "머누스ㅎ 라어 / 네악 델 라어" },
+            { id: 191, ko: "사진 찍어요", km: "터트 룹피압" },
+            { id: 192, ko: "사진 보내줄게요", km: "크뇸 느응 프녀으ㅎ 룹피압 아오이 네악" },
+            { id: 193, ko: "같이 사진 찍어요", km: "터트 룹피압 찌아 무이 크니아" },
+            { id: 194, ko: "사진 보내주세요", km: "쏨 프녀으ㅎ 룹피압 아오이 크뇸" },
+            { id: 195, ko: "연락처", km: "ㄹ렉 뚜로쌉" },
+            { id: 196, ko: "연락처 주세요", km: "쏨 ㄹ렉 뚜로쌉" },
+            { id: 197, ko: "텔레그램 있어요?", km: "미안 ㄹ렉 떼레그람 떼?" },
+            { id: 198, ko: "주소", km: "아싸이 야탄 / 아드레스" },
+            { id: 199, ko: "주소 보내줄게요", km: "크뇸 느응 펀 아드레사" },
+            { id: 200, ko: "시간", km: "마옹" },
+            { id: 201, ko: "몇 시예요?", km: "마옹 뽄만?" },
+            { id: 202, ko: "언제 만나요?", km: "쭈업 크니어 뻴 나?" },
+            { id: 203, ko: "다음에 만나요", km: "쭈업 크니아 뻴 끄라오이" },
+            { id: 204, ko: "또 이야기해요", km: "니예이 크니아 띠앗" },
+            { id: 205, ko: "학생", km: "씨ㅎ / 네악 썩싸" },
+            { id: 206, ko: "학교", km: "살라리안" },
+            { id: 207, ko: "공부해요?", km: "리안 떼 / 리안 엇?" },
+            { id: 208, ko: "학교에 다녀요?", km: "떠우 살라리안 떼?" },
+            { id: 209, ko: "몇 학년이에요?", km: "리안 트낙 띠 뽄만?" },
+            { id: 210, ko: "사랑", km: "쫄쩻" },
+            { id: 211, ko: "평안", km: "썬테피압" },
+            { id: 212, ko: "소망", km: "썽큼" },
+            { id: 213, ko: "좋은 소식", km: "떰능 ㄹ라어" },
+            { id: 214, ko: "믿다", km: "쯔아" },
+            { id: 215, ko: "믿음", km: "쭘느아" },
+            { id: 216, ko: "마음", km: "쩻" },
+            { id: 217, ko: "이야기", km: "니예이" },
+            { id: 218, ko: "모임", km: "쁘러쭘" },
+            { id: 219, ko: "초대", km: "안히쯔언ㅎ" },
+            { id: 220, ko: "함께", km: "찌아 무이 크니아" },
+            { id: 221, ko: "선물", km: "까도 / 엄나오이" },
+            { id: 222, ko: "취미가 뭐예요?", km: "쫄쩻 트워 에이?" },
+            { id: 223, ko: "전공이 뭐예요?", km: "리안 쭘니안ㅎ 에이?" },
+            { id: 224, ko: "대학생이에요?", km: "네악 찌아 니셋 멘 떼?" },
+            { id: 225, ko: "어느 학교 다녀요?", km: "떠우 리안 너우 살라 나?" },
+            { id: 226, ko: "공부 어려워요?", km: "리안 삐박 떼?" },
+            { id: 227, ko: "좋아하는 과목이 뭐예요?", km: "쫄쩻 묵위찌아 에이?" },
+            { id: 228, ko: "궁금한 게 있어요", km: "크뇸 미안 쩜응얼 무이" },
+            { id: 229, ko: "물어봐도 돼요?", km: "크뇸 쏨 쑤어 뻔띠츠" },
+            { id: 230, ko: "종교가 있어요?", km: "네악 미안 싸스나 떼?" },
+            { id: 231, ko: "어떤 종교예요?", km: "싸스나 에이?" },
+            { id: 232, ko: "하나님을 믿어요?", km: "네악 쯔아 쁘라ㅎ 엉마차ㅎ 떼?" },
+            { id: 233, ko: "불교를 믿어요?", km: "네악 쯔아 쁘라ㅎ 뿌트 떼?" },
+            { id: 234, ko: "저는 하나님을 믿어요", km: "크뇸 쯔아 쁘라ㅎ 엉마차ㅎ" },
+            { id: 235, ko: "저는 예수님을 믿어요", km: "크뇸 쯔아 쁘라ㅎ 예수" },
+            { id: 236, ko: "저는 기독교인이에요", km: "크뇸 찌아 크리스띠안" },
+            { id: 237, ko: "교회에 가요", km: "크뇸 떠우 위히아" },
+            { id: 238, ko: "교회에 가본 적이 있어요?", km: "네악 틀럽 떠우 위히아 떼?" },
+            { id: 239, ko: "성경 알아요?", km: "네악 쓰꼬알 쁘라ㅎ 꿈삐 떼?" },
+            { id: 240, ko: "기도해도 돼요?", km: "크뇸 아츠 아티탄 반 떼?" },
+            { id: 241, ko: "저는 기도해요", km: "크뇸 아티탄" },
+            { id: 242, ko: "예수님을 소개하고 싶어요", km: "크뇸 쩡 니예이 엄삐 쁘라ㅎ 예수" },
+            { id: 243, ko: "예수님은 당신을 사랑하세요", km: "쁘라ㅎ 예수 쓰러 ㄹ란ㅎ 네악" },
+            { id: 244, ko: "색깔", km: "포어" },
+            { id: 245, ko: "빨간색", km: "끄러험" },
+            { id: 246, ko: "파란색", km: "키아우" },
+            { id: 247, ko: "초록색", km: "빠이떵" },
+            { id: 248, ko: "노란색", km: "ㄹ르엉" },
+            { id: 249, ko: "그림", km: "꿈누" },
+            { id: 250, ko: "글자", km: "악스어" },
+            { id: 251, ko: "숫자", km: "레카" },
+            { id: 252, ko: "손", km: "다이" },
+            { id: 253, ko: "책상", km: "똑 써쎄" },
+            { id: 254, ko: "의자", km: "까우 에이" },
+            { id: 255, ko: "칠판", km: "끄다 키안" },
+            { id: 256, ko: "맞다 / 맞아요", km: "뜨러우" },
+            { id: 257, ko: "틀리다 / 아니에요", km: "민 뜨러우" },
+            { id: 258, ko: "따라하다", km: "트워 따암" },
+            { id: 259, ko: "고르다", km: "러으스" },
+            { id: 260, ko: "준비됐어요?", km: "뜨리암 하으이 너우?" },
+            { id: 261, ko: "준비해요", km: "뜨리암" },
+            { id: 262, ko: "시작!", km: "짭 프다으엄" },
+            { id: 263, ko: "끝!", km: "쩝!" },
+            { id: 264, ko: "읽어요", km: "아안" },
+            { id: 265, ko: "써요", km: "써쎄" },
+            { id: 266, ko: "대답해요", km: "츠아오이 떠업" },
+            { id: 267, ko: "따라하세요", km: "트워 따암 크뇸" },
+            { id: 268, ko: "읽어보세요", km: "아안 싹머을" },
+            { id: 269, ko: "써보세요", km: "써쎄 싹머을" },
+            { id: 270, ko: "골라보세요", km: "쯔러으스 러으스 싹 머을" },
+            { id: 271, ko: "말해보세요", km: "니예이 싹 머을" },
+            { id: 272, ko: "같이 읽어요", km: "아안 찌아 무이 크니아" },
+            { id: 273, ko: "노래해요", km: "쯔리앙 쩜리앙" },
+            { id: 274, ko: "박수쳐요", km: "따ㅎ 다이" },
+            { id: 275, ko: "잘 들어요", km: "쓰답 아오이 반 ㄹ라어" },
+            { id: 276, ko: "큰 소리로", km: "니예이 아오이 클랑" },
+            { id: 277, ko: "작은 소리로", km: "니예이 아오이 띠츠" },
+            { id: 278, ko: "한 명씩", km: "머덩 무이 네악" },
+            { id: 279, ko: "먼저 해요", km: "트워 문" },
+            { id: 280, ko: "나중에 해요", km: "트워 끄라오이" },
+            { id: 281, ko: "여기 놓아요", km: "닥 너우 띠 니ㅎ" },
+            { id: 282, ko: "저기 놓아요", km: "닥 너우 띠 누ㅎ" },
+            { id: 283, ko: "가져와요", km: "요억 목" },
+            { id: 284, ko: "무슨 색이에요?", km: "포어 에이?" },
+            { id: 285, ko: "몇 개예요?", km: "미안 뽄만?" },
+            { id: 286, ko: "누구 차례예요?", km: "웬 네악 나?" },
+            { id: 287, ko: "정말 잘했어요!", km: "삣찌아 트워 반 ㄹ라어 나ㅎ" },
+            { id: 288, ko: "아주 잘했어요!", km: "트워 반 ㄹ라어 나ㅎ" },
+            { id: 289, ko: "대단해요!", km: "어스짜 나ㅎ" },
+            { id: 290, ko: "최고예요!", km: "ㄹ라어 뻠폿" },
+            { id: 291, ko: "정답이에요!", km: "뜨러우!" },
+            { id: 292, ko: "멋져요!", km: "썽하 (싸앗)" },
+            { id: 293, ko: "귀여워요!", km: "꾸어 아오이 쓰러 ㄹ란ㅎ" },
+            { id: 294, ko: "예뻐요!", km: "싸앗!" },
+            { id: 295, ko: "웃어봐요", km: "싸으츠 싹머을" },
+            { id: 296, ko: "재미있어요!", km: "싸빠이 싸빠이" },
+            { id: 297, ko: "힘내요!", km: "쑤 쑤 ㄹ라응" },
+            { id: 298, ko: "할 수 있어요!", km: "아츠 트워 반" },
+            { id: 299, ko: "조금만 더!", km: "타엠 뻔띠츠 띠앗" },
+            { id: 300, ko: "포기하지 마요", km: "꼼 보ㅎ 벙 에이" },
+            { id: 301, ko: "찾았어요?", km: "록 커은ㅎ 떼?" },
+            { id: 302, ko: "찾았어요!", km: "러으ㅎ 하으이" },
+            { id: 303, ko: "여기 있어요!", km: "너우 니ㅎ!" },
+            { id: 304, ko: "저기 있어요!", km: "너우 누ㅎ!" },
+            { id: 305, ko: "이거 뭐예요?", km: "니ㅎ 찌아 에이?" },
+            { id: 306, ko: "이거 알아요?", km: "덩 니ㅎ 떼?" },
+            { id: 307, ko: "같이 놀아요", km: "렝 찌아 무이 크니아" },
+            { id: 308, ko: "뭐 할까요?", km: "트워 아웨이?" },
+            { id: 309, ko: "잘했어, 친구!", km: "트워 반 ㄹ라어 미뜨" },
+            { id: 310, ko: "또 만나요", km: "쭈업 크니아 띠앗" }
+        ];
+
+        // 상태 변수
+        let wrongIds = new Set(JSON.parse(localStorage.getItem('khmer_wrong_ids') || '[]'));
+        let currentMode = 'ko2km';
+        let activeQuestionMode = 'ko2km';
+        let quizPool = [];
+        let currentIndex = 0;
+        let correctCount = 0;
+        let sessionWrongWords = [];
+        let streak = 0;
+        let isAnswered = false;
+        let autoNextTimer = null;
+        let currentChoices = [];
+        let currentOXIsCorrect = false;
+        let currentOXShownKm = '';
+
+        function saveWrongIds() {
+            localStorage.setItem('khmer_wrong_ids', JSON.stringify(Array.from(wrongIds)));
+            updateWrongBadge();
+        }
+
+        function updateWrongBadge() {
+            const badge = document.getElementById('wrong-count-badge');
+            if (badge) badge.textContent = `오답 노트: ${wrongIds.size}개`;
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function switchTab(tab) {
+            const quizSection = document.getElementById('tab-quiz');
+            const listSection = document.getElementById('tab-list');
+            const quizBtn = document.getElementById('tab-quiz-btn');
+            const listBtn = document.getElementById('tab-list-btn');
+
+            if (tab === 'quiz') {
+                quizSection.classList.remove('hidden');
+                listSection.classList.add('hidden');
+                quizBtn.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-indigo-600 shadow-sm';
+                listBtn.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
+            } else {
+                quizSection.classList.add('hidden');
+                listSection.classList.remove('hidden');
+                listBtn.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-indigo-600 shadow-sm';
+                quizBtn.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
+                renderWordList();
+            }
+        }
+
+        function getFilteredWords(rangeVal) {
+            if (rangeVal === 'all') return WORDS;
+            if (rangeVal === 'wrong') return WORDS.filter(w => wrongIds.has(w.id));
+            const [start, end] = rangeVal.split('-').map(Number);
+            return WORDS.filter(w => w.id >= start && w.id <= end);
+        }
+
+        function showSetupAlert(msg) {
+            const el = document.getElementById('setup-alert');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 3000);
+        }
+
+        function startQuiz(customPool = null) {
+            clearTimeout(autoNextTimer);
+            const selectedMode = document.querySelector('input[name="quizMode"]:checked').value;
+            currentMode = selectedMode;
+
+            let pool = customPool;
+            if (!pool) {
+                const rangeVal = document.getElementById('range-select').value;
+                pool = getFilteredWords(rangeVal);
+                if (pool.length === 0) {
+                    showSetupAlert(rangeVal === 'wrong' ? '오답 노트에 저장된 단어가 없습니다!' : '선택한 범위에 단어가 없습니다.');
+                    return;
+                }
+                const countVal = document.getElementById('question-count').value;
+                pool = shuffle(pool);
+                if (countVal !== 'all') {
+                    pool = pool.slice(0, Math.min(Number(countVal), pool.length));
+                }
+            } else {
+                pool = shuffle(pool);
+            }
+
+            quizPool = pool;
+            currentIndex = 0;
+            correctCount = 0;
+            sessionWrongWords = [];
+            streak = 0;
+
+            document.getElementById('setup-view').classList.add('hidden');
+            document.getElementById('result-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+            document.getElementById('total-count-text').textContent = quizPool.length;
+            updateStreakUI();
+            renderQuestion();
+        }
+
+        function updateStreakUI() {
+            const badge = document.getElementById('streak-badge');
+            if (streak >= 2) {
+                badge.textContent = `🔥 ${streak}연속`;
+                badge.classList.remove('hidden');
+                badge.classList.remove('pulse-once');
+                void badge.offsetWidth;
+                badge.classList.add('pulse-once');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function renderQuestion() {
+            isAnswered = false;
+            clearTimeout(autoNextTimer);
+
+            const word = quizPool[currentIndex];
+            document.getElementById('current-index-text').textContent = currentIndex + 1;
+            const progress = ((currentIndex) / quizPool.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.classList.add('hidden');
+
+            const choicesContainer = document.getElementById('choices-container');
+            const oxContainer = document.getElementById('ox-buttons-container');
+            const oxPairBox = document.getElementById('ox-pair-box');
+
+            // 모드별 분기
+            if (currentMode === 'ox') {
+                activeQuestionMode = 'ox';
+                document.getElementById('quiz-mode-badge').textContent = 'OX 퀴즈';
+                document.getElementById('question-word-id').textContent = `단어 #${word.id}`;
+                document.getElementById('question-prompt').textContent = '아래 뜻과 발음의 짝이 맞을까요?';
+                document.getElementById('question-text').textContent = word.ko;
+
+                // O가 될 확률 40%
+                currentOXIsCorrect = Math.random() < 0.4;
+                if (currentOXIsCorrect) {
+                    currentOXShownKm = word.km;
+                } else {
+                    const distractors = WORDS.filter(w => w.km !== word.km && w.ko !== word.ko);
+                    const picked = distractors[Math.floor(Math.random() * distractors.length)];
+                    currentOXShownKm = picked.km;
+                }
+
+                document.getElementById('ox-pron-text').textContent = currentOXShownKm;
+                oxPairBox.classList.remove('hidden');
+                choicesContainer.classList.add('hidden');
+                oxContainer.classList.remove('hidden');
+
+                // OX 버튼 스타일 초기화
+                document.getElementById('btn-ox-o').className = 'py-7 sm:py-9 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-500 hover:bg-emerald-50 transition-all shadow-sm flex flex-col items-center gap-1.5 group';
+                document.getElementById('btn-ox-x').className = 'py-7 sm:py-9 rounded-2xl border-2 border-slate-200 bg-white hover:border-rose-500 hover:bg-rose-50 transition-all shadow-sm flex flex-col items-center gap-1.5 group';
+                document.getElementById('btn-ox-o').disabled = false;
+                document.getElementById('btn-ox-x').disabled = false;
+                return;
+            }
+
+            // 5지선다 모드 (ko2km, km2ko, mixed)
+            oxPairBox.classList.add('hidden');
+            oxContainer.classList.add('hidden');
+            choicesContainer.classList.remove('hidden');
+
+            if (currentMode === 'mixed') {
+                activeQuestionMode = Math.random() < 0.5 ? 'ko2km' : 'km2ko';
+                document.getElementById('quiz-mode-badge').textContent = '혼합 모드';
+            } else {
+                activeQuestionMode = currentMode;
+                document.getElementById('quiz-mode-badge').textContent = currentMode === 'ko2km' ? '뜻 → 발음' : '발음 → 뜻';
+            }
+
+            document.getElementById('question-word-id').textContent = `단어 #${word.id}`;
+
+            if (activeQuestionMode === 'ko2km') {
+                document.getElementById('question-prompt').textContent = '알맞은 크메르어 발음을 고르세요';
+                document.getElementById('question-text').textContent = word.ko;
+            } else {
+                document.getElementById('question-prompt').textContent = '알맞은 한국어 뜻을 고르세요';
+                document.getElementById('question-text').textContent = word.km;
+            }
+
+            // 오답 보기 4개 생성 (중복 방지)
+            const usedTexts = new Set([activeQuestionMode === 'ko2km' ? word.km : word.ko]);
+            const distractors = [];
+            const shuffledAll = shuffle(WORDS);
+            for (const candidate of shuffledAll) {
+                if (candidate.id === word.id) continue;
+                const val = activeQuestionMode === 'ko2km' ? candidate.km : candidate.ko;
+                if (!usedTexts.has(val)) {
+                    usedTexts.add(val);
+                    distractors.push(candidate);
+                }
+                if (distractors.length === 4) break;
+            }
+
+            currentChoices = shuffle([word, ...distractors]);
+            choicesContainer.innerHTML = '';
+
+            currentChoices.forEach((choice, idx) => {
+                const btn = document.createElement('button');
+                btn.id = `choice-btn-${idx}`;
+                btn.className = 'w-full text-left px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 transition-all flex items-center gap-3.5 shadow-sm';
+                btn.onclick = () => selectChoice(idx);
+
+                const label = activeQuestionMode === 'ko2km' ? choice.km : choice.ko;
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 text-xs font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+                    <span class="font-bold text-slate-800 text-sm sm:text-base break-keep">${label}</span>
+                `;
+                choicesContainer.appendChild(btn);
+            });
+        }
+
+        function selectChoice(selectedIdx) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const word = quizPool[currentIndex];
+            const selected = currentChoices[selectedIdx];
+            const isCorrect = selected.id === word.id;
+
+            currentChoices.forEach((choice, idx) => {
+                const btn = document.getElementById(`choice-btn-${idx}`);
+                btn.disabled = true;
+                if (choice.id === word.id) {
+                    btn.className = 'w-full text-left px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 flex items-center gap-3.5 shadow-sm';
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.className = 'w-full text-left px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl border-2 border-rose-500 bg-rose-50 flex items-center gap-3.5 shadow-sm';
+                } else {
+                    btn.className = 'w-full text-left px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl border-2 border-slate-100 bg-slate-50 opacity-60 flex items-center gap-3.5';
+                }
+            });
+
+            handleAnswerResult(isCorrect, word);
+        }
+
+        function selectOXAnswer(userSaidO) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const word = quizPool[currentIndex];
+            const isCorrect = userSaidO === currentOXIsCorrect;
+
+            const btnO = document.getElementById('btn-ox-o');
+            const btnX = document.getElementById('btn-ox-x');
+            btnO.disabled = true;
+            btnX.disabled = true;
+
+            if (currentOXIsCorrect) {
+                btnO.className = 'py-7 sm:py-9 rounded-2xl border-2 border-emerald-500 bg-emerald-50 flex flex-col items-center gap-1.5 shadow-sm';
+                btnX.className = !isCorrect
+                    ? 'py-7 sm:py-9 rounded-2xl border-2 border-rose-500 bg-rose-50 flex flex-col items-center gap-1.5 shadow-sm'
+                    : 'py-7 sm:py-9 rounded-2xl border-2 border-slate-100 bg-slate-50 opacity-50 flex flex-col items-center gap-1.5';
+            } else {
+                btnX.className = 'py-7 sm:py-9 rounded-2xl border-2 border-emerald-500 bg-emerald-50 flex flex-col items-center gap-1.5 shadow-sm';
+                btnO.className = !isCorrect
+                    ? 'py-7 sm:py-9 rounded-2xl border-2 border-rose-500 bg-rose-50 flex flex-col items-center gap-1.5 shadow-sm'
+                    : 'py-7 sm:py-9 rounded-2xl border-2 border-slate-100 bg-slate-50 opacity-50 flex flex-col items-center gap-1.5';
+            }
+
+            const extraMsg = !currentOXIsCorrect
+                ? `<div class="text-xs sm:text-sm font-semibold mt-1 text-slate-700">올바른 발음: <span class="text-indigo-700 font-extrabold">${word.km}</span></div>`
+                : '';
+
+            handleAnswerResult(isCorrect, word, extraMsg);
+        }
+
+        function handleAnswerResult(isCorrect, word, extraHtml = '') {
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackMsg = document.getElementById('feedback-message');
+
+            if (isCorrect) {
+                correctCount++;
+                streak++;
+                wrongIds.delete(word.id);
+                saveWrongIds();
+                feedbackBox.className = 'p-4 sm:p-5 rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-sm sm:text-base font-bold flex flex-col sm:flex-row items-center justify-between gap-3 fade-in';
+                feedbackMsg.innerHTML = `✅ 정답입니다!${extraHtml}`;
+
+                if (document.getElementById('auto-next-toggle').checked) {
+                    autoNextTimer = setTimeout(() => nextQuestion(), 700);
+                }
+            } else {
+                streak = 0;
+                sessionWrongWords.push(word);
+                wrongIds.add(word.id);
+                saveWrongIds();
+                feedbackBox.className = 'p-4 sm:p-5 rounded-2xl border border-rose-200 bg-rose-50 text-rose-800 text-sm sm:text-base font-bold flex flex-col sm:flex-row items-center justify-between gap-3 fade-in';
+                feedbackMsg.innerHTML = `❌ 아쉽습니다! <span class="block sm:inline font-semibold text-slate-700 mt-0.5 sm:mt-0">(${word.ko} = ${word.km})</span>${extraHtml}`;
+            }
+
+            updateStreakUI();
+            feedbackBox.classList.remove('hidden');
+
+            const nextBtn = document.getElementById('next-question-btn');
+            nextBtn.textContent = (currentIndex === quizPool.length - 1) ? '결과 보기 (Enter) →' : '다음 문제 (Enter) →';
+        }
+
+        function nextQuestion() {
+            clearTimeout(autoNextTimer);
+            if (!isAnswered) return;
+
+            if (currentIndex < quizPool.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResultView();
+            }
+        }
+
+        function showResultView() {
+            document.getElementById('quiz-view').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+            document.getElementById('progress-bar').style.width = '100%';
+
+            const total = quizPool.length;
+            const wrongCount = total - correctCount;
+            const accuracy = Math.round((correctCount / total) * 100);
+
+            document.getElementById('result-accuracy').textContent = `${accuracy}%`;
+            document.getElementById('result-correct').textContent = correctCount;
+            document.getElementById('result-wrong').textContent = wrongCount;
+
+            const emoji = document.getElementById('result-emoji');
+            const sub = document.getElementById('result-subtitle');
+            if (accuracy === 100) {
+                emoji.textContent = '🏆';
+                sub.textContent = '완벽합니다! 모든 문제를 맞히셨어요.';
+            } else if (accuracy >= 80) {
+                emoji.textContent = '🎉';
+                sub.textContent = '훌륭한 점수입니다! 조금만 더 복습하면 완벽해요.';
+            } else {
+                emoji.textContent = '💪';
+                sub.textContent = '틀린 단어는 오답 노트에 저장되었습니다. 다시 도전해보세요!';
+            }
+
+            const wrongWrapper = document.getElementById('result-wrong-list-wrapper');
+            const wrongList = document.getElementById('result-wrong-list');
+            const retryBtn = document.getElementById('retry-wrong-btn');
+
+            if (sessionWrongWords.length > 0) {
+                wrongWrapper.classList.remove('hidden');
+                retryBtn.classList.remove('hidden');
+                wrongList.innerHTML = sessionWrongWords.map(w => `
+                    <div class="p-3 flex items-center justify-between gap-3 text-sm">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 mr-1.5">#${w.id}</span>
+                            <span class="font-bold text-slate-800">${w.ko}</span>
+                        </div>
+                        <span class="font-bold text-indigo-700 text-right">${w.km}</span>
+                    </div>
+                `).join('');
+            } else {
+                wrongWrapper.classList.add('hidden');
+                retryBtn.classList.add('hidden');
+            }
+        }
+
+        function startWrongRetry() {
+            startQuiz(sessionWrongWords);
+        }
+
+        function showSetupView() {
+            clearTimeout(autoNextTimer);
+            document.getElementById('quiz-view').classList.add('hidden');
+            document.getElementById('result-view').classList.add('hidden');
+            document.getElementById('setup-view').classList.remove('hidden');
+            updateWrongBadge();
+        }
+
+        function confirmExitQuiz() {
+            document.getElementById('exit-modal').classList.remove('hidden');
+        }
+
+        function closeExitModal() {
+            document.getElementById('exit-modal').classList.add('hidden');
+        }
+
+        function exitToSetup() {
+            closeExitModal();
+            showSetupView();
+        }
+
+        // 단어장 렌더링
+        function renderWordList() {
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            const rangeVal = document.getElementById('list-range-filter').value;
+            let list = getFilteredWords(rangeVal);
+
+            if (query) {
+                list = list.filter(w =>
+                    String(w.id).includes(query) ||
+                    w.ko.toLowerCase().includes(query) ||
+                    w.km.toLowerCase().includes(query)
+                );
+            }
+
+            document.getElementById('list-count-text').textContent = `총 ${list.length}개 단어 표시 중`;
+            const tbody = document.getElementById('word-table-body');
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-10 text-center text-slate-400 font-medium">표시할 단어가 없습니다.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(w => {
+                const isWrong = wrongIds.has(w.id);
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="py-3 px-4 text-center text-xs font-bold text-slate-400">${w.id}</td>
+                        <td class="py-3 px-4 font-bold text-slate-800">${w.ko}</td>
+                        <td class="py-3 px-4 font-semibold text-indigo-700">${w.km}</td>
+                        <td class="py-3 px-4 text-center">
+                            <button onclick="toggleWrongNote(${w.id})" class="text-xs font-bold px-2.5 py-1 rounded-lg transition-colors ${isWrong ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-400 hover:text-slate-600'}">
+                                ${isWrong ? '저장됨' : '추가'}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function toggleWrongNote(id) {
+            if (wrongIds.has(id)) {
+                wrongIds.delete(id);
+            } else {
+                wrongIds.add(id);
+            }
+            saveWrongIds();
+            renderWordList();
+        }
+
+        function clearWrongNotes() {
+            wrongIds.clear();
+            saveWrongIds();
+            renderWordList();
+        }
+
+        // 키보드 단축키 지원
+        document.addEventListener('keydown', (e) => {
+            const quizViewVisible = !document.getElementById('quiz-view').classList.contains('hidden');
+            if (!quizViewVisible) return;
+
+            if (e.key === 'Enter' || e.key === ' ') {
+                if (isAnswered) {
+                    e.preventDefault();
+                    nextQuestion();
+                }
+                return;
+            }
+
+            if (isAnswered) return;
+
+            if (activeQuestionMode === 'ox') {
+                const k = e.key.toLowerCase();
+                if (k === 'o' || e.key === 'ArrowLeft' || e.key === '1') {
+                    e.preventDefault();
+                    selectOXAnswer(true);
+                } else if (k === 'x' || e.key === 'ArrowRight' || e.key === '2') {
+                    e.preventDefault();
+                    selectOXAnswer(false);
+                }
+            } else {
+                const num = parseInt(e.key, 10);
+                if (num >= 1 && num <= 5 && num <= currentChoices.length) {
+                    selectChoice(num - 1);
+                }
+            }
+        });
+
+        // 초기화
+        updateWrongBadge();
+    </script>
+</body>
+</html>
